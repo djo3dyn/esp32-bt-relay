@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvTableStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Telemetry Active (Auto Updates Every 5s)"
+            android:textAlignment="center"
+            android:textSize="14sp"
+            android:textColor="#757575"
+            android:layout_marginBottom="16dp" />
+
+        <TableLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:stretchColumns="0,1"
+            android:background="#E0E0E0"
+            android:padding="1dp">
+
+            <TableRow android:background="#6200EE" android:padding="12dp">
+                <TextView android:text="Parameter" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="16sp" android:layout_width="0dp" android:layout_weight="1"/>
+                <TextView android:text="Live Value" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="16sp" android:textAlignment="viewEnd" android:layout_width="0dp" android:layout_weight="1"/>
+            </TableRow>
+
+            <TableRow android:background="#FFFFFF" android:padding="12dp" android:layout_marginBottom="1dp">
+                <TextView android:text="Voltage" android:textSize="16sp" android:textColor="#212121" android:layout_width="0dp" android:layout_weight="1"/>
+                <TextView android:id="@+id/tvVoltage" android:text="--- V" android:textSize="16sp" android:textStyle="bold" android:textColor="#212121" android:textAlignment="viewEnd" android:layout_width="0dp" android:layout_weight="1"/>
+            </TableRow>
+
+            <TableRow android:background="#FFFFFF" android:padding="12dp" android:layout_marginBottom="1dp">
+                <TextView android:text="Current" android:textSize="16sp" android:textColor="#212121" android:layout_width="0dp" android:layout_weight="1"/>
+                <TextView android:id="@+id/tvCurrent" android:text="--- A" android:textSize="16sp" android:textStyle="bold" android:textColor="#212121" android:textAlignment="viewEnd" android:layout_width="0dp" android:layout_weight="1"/>
+            </TableRow>
+
+            <TableRow android:background="#FFFFFF" android:padding="12dp" android:layout_marginBottom="1dp">
+                <TextView android:text="Power" android:textSize="16sp" android:textColor="#212121" android:layout_width="0dp" android:layout_weight="1"/>
+                <TextView android:id="@+id/tvPower" android:text="--- W" android:textSize="16sp" android:textStyle="bold" android:textColor="#212121" android:textAlignment="viewEnd" android:layout_width="0dp" android:layout_weight="1"/>
+            </TableRow>
+
+            <TableRow android:background="#FFFFFF" android:padding="12dp" android:layout_marginBottom="1dp">
+                <TextView android:text="Power Factor" android:textSize="16sp" android:textColor="#212121" android:layout_width="0dp" android:layout_weight="1"/>
+                <TextView android:id="@+id/tvPowerFactor" android:text="---" android:textSize="16sp" android:textStyle="bold" android:textColor="#212121" android:textAlignment="viewEnd" android:layout_width="0dp" android:layout_weight="1"/>
+            </TableRow>
+
+            <TableRow android:background="#FFFFFF" android:padding="12dp" android:layout_marginBottom="1dp">
+                <TextView android:text="Frequency" android:textSize="16sp" android:textColor="#212121" android:layout_width="0dp" android:layout_weight="1"/>
+                <TextView android:id="@+id/tvFrequency" android:text="--- Hz" android:textSize="16sp" android:textStyle="bold" android:textColor="#212121" android:textAlignment="viewEnd" android:layout_width="0dp" android:layout_weight="1"/>
+            </TableRow>
+
+            <TableRow android:background="#FFFFFF" android:padding="12dp" android:layout_marginBottom="1dp">
+                <TextView android:text="Energy" android:textSize="16sp" android:textColor="#212121" android:layout_width="0dp" android:layout_weight="1"/>
+                <TextView android:id="@+id/tvEnergy" android:text="--- kWh" android:textSize="16sp" android:textStyle="bold" android:textColor="#212121" android:textAlignment="viewEnd" android:layout_width="0dp" android:layout_weight="1"/>
+            </TableRow>
+
+            <TableRow android:background="#FFFFFF" android:padding="12dp">
+                <TextView android:text="Temperature" android:textSize="16sp" android:textColor="#212121" android:layout_width="0dp" android:layout_weight="1"/>
+                <TextView android:id="@+id/tvTemperature" android:text="--- °C" android:textSize="16sp" android:textStyle="bold" android:textColor="#212121" android:textAlignment="viewEnd" android:layout_width="0dp" android:layout_weight="1"/>
+            </TableRow>
+        </TableLayout>
+
+        <TextView
+            android:id="@+id/tvModuleStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Status: Checking..."
+            android:textAlignment="center"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:textColor="#212121" />
+
+    </LinearLayout>
+</ScrollView>

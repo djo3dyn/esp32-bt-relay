@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@id/pageOneFragment"
+        android:icon="@drawable/ic_device"
+        android:title="Device Status" />
+
+    <item
+        android:id="@id/pageTwoFragment"
+        android:icon="@drawable/ic_power"
+        android:title="Power Monitoring" />
+
+    <item
+        android:id="@id/pageThreeFragment"
+        android:icon="@drawable/ic_timer"
+        android:title="Timer Config" />
+
+    <item
+        android:id="@id/pageFourFragment"
+        android:icon="@drawable/ic_network"
+        android:title="Network Config" />
+
+    <item
+        android:id="@+id/nav_about"
+        android:icon="@android:drawable/ic_dialog_info"
+        android:title="About Application" />
+
+</menu>

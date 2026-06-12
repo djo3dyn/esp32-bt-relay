@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/pageOneFragment">
+
+    <fragment
+        android:id="@+id/pageOneFragment"
+        android:name="com.example.esp32_bt_app2.DeviceStatusFragment"
+        android:label="Device Status"
+        tools:layout="@layout/fragment_device_status" />
+    <fragment
+        android:id="@+id/pageTwoFragment"
+        android:name="com.example.esp32_bt_app2.PowerMonitoringFragment"
+        android:label="Power Monitoring"
+        tools:layout="@layout/fragment_power_mon" />
+    <fragment
+        android:id="@+id/pageThreeFragment"
+        android:name="com.example.esp32_bt_app2.TimerConfigFragment"
+        android:label="Timer Config"
+        tools:layout="@layout/fragment_timer_config" />
+    <fragment
+        android:id="@+id/pageFourFragment"
+        android:name="com.example.esp32_bt_app2.NetworkConfigFragment"
+        android:label="Network Config"
+        tools:layout="@layout/fragment_network_config" />
+</navigation>
