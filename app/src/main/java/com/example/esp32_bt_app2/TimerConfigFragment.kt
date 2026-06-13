@@ -54,6 +54,8 @@ class TimerConfigFragment : Fragment() {
         // Global Read All Configurations Button Click
         binding.btnReadAll.setOnClickListener {
             if (isDeviceConnected()) {
+                // 1. Kick off the loading wheel animation locally
+                //bluetoothViewModel.startLoadingWithTimeout()
                 bluetoothViewModel.readAllConfigs()
             }
         }

@@ -24,7 +24,6 @@ class BluetoothViewModel : ViewModel() {
     private val _connectedDevice = MutableLiveData<BluetoothDevice?>(null)
     val connectedDevice: LiveData<BluetoothDevice?> = _connectedDevice
 
-    // LiveData container for Power Monitoring structured map data
     private val _powerData = MutableLiveData<Map<String, String>?>(null)
     val powerData: LiveData<Map<String, String>?> = _powerData
 
@@ -36,10 +35,20 @@ class BluetoothViewModel : ViewModel() {
     private val SPP_UUID: UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
     private var isListening = false
 
+    private val _isLoading = MutableLiveData<Boolean>(false)
+    val isLoading: LiveData<Boolean> = _isLoading
+
+    private val timeoutHandler = Handler(Looper.getMainLooper())
+    private val timeoutRunnable = Runnable {
+        if (_isLoading.value == true) {
+            _isLoading.postValue(false)
+            _toastMessage.postValue("Operation timed out: No reply from hardware")
+        }
+    }
+
     private val _currentDeviceTime = MutableLiveData<String>("00:00")
     val currentDeviceTime: LiveData<String> = _currentDeviceTime
 
-    // Data structures for the 3 individual Timers
     private val _timer1Data = MutableLiveData<Map<String, Any>?>(null)
     val timer1Data: LiveData<Map<String, Any>?> = _timer1Data
 
@@ -49,7 +58,6 @@ class BluetoothViewModel : ViewModel() {
     private val _timer3Data = MutableLiveData<Map<String, Any>?>(null)
     val timer3Data: LiveData<Map<String, Any>?> = _timer3Data
 
-    // A generic live data callback string to show toast messages from the background thread
     private val _toastMessage = MutableLiveData<String?>(null)
     val toastMessage: LiveData<String?> = _toastMessage
 
@@ -58,11 +66,11 @@ class BluetoothViewModel : ViewModel() {
     private val _networkConfigData = MutableLiveData<Map<String, Any>?>(null)
     val networkConfigData: LiveData<Map<String, Any>?> = _networkConfigData
 
-    // 5-Second Auto Refresh Loop
+    // Local Page Fragment handles this manually now to optimize bandwidth usage
     private val dataRequestRunnable = object : Runnable {
         override fun run() {
             sendSerialPayload("{\"getData\" : \"pm\"}")
-            handler.postDelayed(this, 5000) // Trigger every 5000ms
+            handler.postDelayed(this, 5000)
         }
     }
 
@@ -70,7 +78,6 @@ class BluetoothViewModel : ViewModel() {
         _connectedDevice.value = device
         _isConnected.value = true
 
-        // Spin up background connection thread safely
         Thread {
             try {
                 bluetoothSocket = device.createRfcommSocketToServiceRecord(SPP_UUID)
@@ -78,12 +85,9 @@ class BluetoothViewModel : ViewModel() {
                 outputStream = bluetoothSocket?.outputStream
                 inputStream = bluetoothSocket?.inputStream
 
-                // Start background thread parsing loop
                 startListeningForSerialData()
 
-                // Fire up the 5-second automatic telemetry polling loop
-                //handler.post(dataRequestRunnable)
-                // Fetch initial network diagnostics right after connection succeeds
+                // Fetch initial network diagnostics 1 second after connection succeeds
                 handler.postDelayed({
                     readDeviceStatus()
                 }, 1000)
@@ -99,6 +103,7 @@ class BluetoothViewModel : ViewModel() {
 
     fun setDisconnected() {
         handler.removeCallbacks(dataRequestRunnable)
+        timeoutHandler.removeCallbacks(timeoutRunnable)
         isListening = false
         try {
             inputStream?.close()
@@ -114,6 +119,7 @@ class BluetoothViewModel : ViewModel() {
         _connectedDevice.postValue(null)
         _isConnected.postValue(false)
         _powerData.postValue(null)
+        _isLoading.postValue(false)
     }
 
     private fun sendSerialPayload(message: String) {
@@ -152,10 +158,9 @@ class BluetoothViewModel : ViewModel() {
         try {
             // Check if string contains standard layout parameters
             if (jsonString.contains("\"pm\"")) {
+                stopLoading()
                 val root = JSONObject(jsonString)
                 val pm = root.getJSONObject("pm")
-
-                // Read the errorCode integer parameter safely
                 val errorCode = pm.optInt("errorCode", -1)
 
                 val parsedMap = mapOf(
@@ -166,13 +171,14 @@ class BluetoothViewModel : ViewModel() {
                     "frequency" to "${pm.optDouble("frequency", 0.0)} Hz",
                     "energy" to "${pm.optDouble("energy", 0.0)} kWh",
                     "temperature" to "${pm.optDouble("temperature", 0.0)} °C",
-                    "errorCode" to errorCode.toString() // Add it here to ship to UI
+                    "errorCode" to errorCode.toString()
                 )
                 _powerData.postValue(parsedMap)
             }
 
             // Check if it's the Read All configuration response
             if (jsonString.contains("\"timer1Start\"")) {
+                stopLoading()
                 val root = JSONObject(jsonString)
 
                 _timer1Data.postValue(mapOf(
@@ -198,6 +204,7 @@ class BluetoothViewModel : ViewModel() {
 
             // Check if it is a general execution response message
             if (jsonString.contains("\"success\"")) {
+                stopLoading()
                 val root = JSONObject(jsonString)
                 val msg = root.optString("message", "Action Executed")
                 _toastMessage.postValue(msg)
@@ -207,6 +214,7 @@ class BluetoothViewModel : ViewModel() {
             }
 
             if (jsonString.contains("\"config\"")) {
+                stopLoading()
                 val root = JSONObject(jsonString)
                 val config = root.getJSONObject("config")
 
@@ -220,7 +228,9 @@ class BluetoothViewModel : ViewModel() {
                 ))
                 _toastMessage.postValue("Network configuration loaded")
             }
+
             if (jsonString.contains("\"status\"")) {
+                stopLoading()
                 val root = JSONObject(jsonString)
                 val status = root.getJSONObject("status")
 
@@ -232,15 +242,16 @@ class BluetoothViewModel : ViewModel() {
                 ))
                 _toastMessage.postValue("Device network status updated")
             }
-            // Check if it's the current time query response
+
             if (jsonString.contains("\"currentTime\"")) {
+                stopLoading()
                 val root = JSONObject(jsonString)
                 val deviceTime = root.optString("currentTime", "00:00")
                 _currentDeviceTime.postValue(deviceTime)
                 _toastMessage.postValue("Device time synchronized")
             }
         } catch (e: Exception) {
-            e.printStackTrace() // Handle fragment parsing safely if packet drops frame chunks
+            e.printStackTrace()
         }
     }
 
@@ -254,38 +265,57 @@ class BluetoothViewModel : ViewModel() {
     }
 
     fun readAllConfigs() {
+        startLoadingWithTimeout()
         sendSerialPayload("{\"getData\" : \"timer\"}")
     }
 
     fun saveTimerConfig(id: Int, start: String, stop: String, enabled: Boolean) {
+        startLoadingWithTimeout()
         val payload = "{\"timer${id}Start\": \"$start\",\"timer${id}Stop\": \"$stop\",\"timer${id}Enabled\": $enabled}"
         sendSerialPayload(payload)
     }
 
     fun setManualRelay(id: Int, status: Boolean) {
+        startLoadingWithTimeout()
         val payload = "{\"method\": \"setRelay$id\",\"params\": {\"status\": $status}}"
         sendSerialPayload(payload)
     }
 
     fun readNetworkConfig() {
+        startLoadingWithTimeout()
         sendSerialPayload("{\"getData\" : \"config\"}")
     }
 
     fun saveNetworkConfig(ssid: String, pass: String, host: String, port: Int, token: String, ntp: String) {
+        startLoadingWithTimeout()
         val payload = "{\"config\":{\"ssid\":\"$ssid\",\"pass\":\"$pass\",\"tb_host\":\"$host\",\"port\":$port,\"token\":\"$token\",\"ntp_server\":\"$ntp\"}}"
         sendSerialPayload(payload)
     }
 
     fun readDeviceStatus() {
+        startLoadingWithTimeout()
         sendSerialPayload("{\"getData\" : \"status\"}")
     }
 
     fun readDeviceTime() {
+        startLoadingWithTimeout()
         sendSerialPayload("{\"getData\" : \"time\"}")
     }
 
     fun writeDeviceTime(formattedTime: String) {
+        startLoadingWithTimeout()
         val payload = "{\"set_time\" : \"$formattedTime\"}"
         sendSerialPayload(payload)
+    }
+
+    fun startLoadingWithTimeout() {
+        timeoutHandler.removeCallbacks(timeoutRunnable)
+        _isLoading.value = true
+        timeoutHandler.postDelayed(timeoutRunnable, 5000)
+    }
+
+    fun stopLoading() {
+        timeoutHandler.removeCallbacks(timeoutRunnable)
+        _isLoading.postValue(false)
     }
 }

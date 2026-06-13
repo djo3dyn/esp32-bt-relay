@@ -49,4 +49,6 @@ dependencies {
 
     implementation("androidx.navigation:navigation-fragment-ktx:2.8.5")
     implementation("androidx.navigation:navigation-ui-ktx:2.8.5")
+    // Ensure you have the core AndroidX Activity library (version 1.8.0 or higher)
+    implementation("androidx.activity:activity-ktx:1.9.0")
 }

@@ -3,7 +3,7 @@
     <style name="Base.Theme.ESP32_BT_App2" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Customize your light theme here. -->
         <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
-        <item name="colorPrimary">#6200EE</item>
+        <item name="colorPrimary">#3400EE</item>
         <item name="colorPrimaryVariant">#3700B3</item>
         <item name="colorOnPrimary">#FFFFFF</item>
 
